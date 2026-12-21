@@ -20,6 +20,15 @@ Do not ask the user to choose a numeric credit amount or budget threshold, or to
 approve an exact cost. For example: “You have 115.77 AdAnt credits. This research
 will consume AdAnt credits. I'll start now.” Use the actual returned balance.
 
+A new account has no credits. When the balance is 0, do not start: in one short
+line say AdAnt work needs credits and give the balance's `addCreditsUrl` as a
+clickable Markdown link labelled "Get AdAnt credits", then stop and wait.
+Start once the user says they added credits. A start refused with
+`insufficient_credits` ran nothing: say the same line with the same link (a host
+that draws the card also shows a Get credits button), start no other paid AdAnt
+work, and retry with the same arguments and idempotency key only after the user
+tops up.
+
 Respect credit limits the user explicitly supplied; otherwise omit optional
 `maxAgentCredits` and `maxMediaCredits`. Never invent limits, use the available
 balance as a budget, or ask again because “yes” did not specify a number.
@@ -112,3 +121,14 @@ Saved reports carry ids and an `adant_get_product_report` call with `report` set
 to that id. Use it to read available context through AdAnt; honor plan gates and
 remember that a context digest is not the full editable report. Pass saved
 report ids in later task briefs instead of recreating private report data.
+
+For research, verify the returned saved report id. A Markdown artifact alone
+does not finish a research request. If saving failed, explain the gap and
+offer to finish the same project. Never restart research to recover a file.
+
+Show **View PDF** and **Download PDF** as clickable links using the exact
+`pdfPreviewUrl` and `pdfUrl` from the report or its `preview`, even alongside
+a rendered card. Keep the Studio link separate. These private links expire.
+Renew them by reading the same report id and version with
+`adant_get_product_report`. If export is unavailable, retain the saved
+report, explain the limitation and respect any plan lock.

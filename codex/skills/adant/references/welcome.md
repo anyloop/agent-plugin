@@ -62,6 +62,8 @@ follows the Scout adapter's defaults.
 
 Follow [durable projects](projects.md): report the available AdAnt credits and
 say that research and listening consume credits, then start the requested work.
+With 0 credits, start nothing: share the `addCreditsUrl` instead, as
+[durable projects](projects.md) describes, and keep the URL for when they top up.
 Each task draws its own card naming the ant on it, so one line per state change
 is enough around them.
 Do not ask for numeric credit thresholds for research, Reddit or X. Respect

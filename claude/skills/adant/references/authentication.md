@@ -16,6 +16,10 @@ and use the same recovery below, preserving work already submitted.
 
 ## Remote AdAnt connection
 
+Verify the connection in **this chat**. Seeing an @AdAnt mention, plugin
+skills, a browser session, or a Codex CLI OAuth status does not prove that
+this chat can use the account. Only a successful live probe here does.
+
 1. Discover the remote tools through the host's tool search when available.
    Call `adant_get_credit_balance` as a read-only authentication probe. A zero
    balance still proves authentication; it is not an authentication failure.
@@ -27,7 +31,8 @@ and use the same recovery below, preserving work already submitted.
    or connection logs when available; errors predating a successful login are
    not evidence of a new failure. An OAuth-required status,
    `reauthenticationRequired`, `invalid_grant`, or an unauthenticated challenge
-   starts **connection recovery in this task**, not an immediate final error.
+   starts **connection recovery in this task**. A tool error carrying
+   `_meta["mcp/www_authenticate"]` is also a prompt to connect here.
    Missing tools alone do not prove an authentication failure; use the error
    table below for other failures. Do not start research, spend credits, or
    substitute browser discovery while remote authentication is unverified.
@@ -36,30 +41,41 @@ and use the same recovery below, preserving work already submitted.
    and the matching creative get/wait/send/respond/stop tools. Check `adant_get_capabilities` for the supported
    roles, agent keys, project types and account availability; no local server
    is required.
-   A missing tool is a capability gap on an authenticated connection, not an
-   expired login or supplier outage. Return early with that exact gap; do not
-   substitute a local/browser workflow or request social-account login.
+   If only the two connection probes are visible after linking, refresh
+   the catalog once using the host control below. If workflow tools remain
+   missing, report the exact capability gap without another login.
 
 ## Connection recovery in the current task
 
 The user's AdAnt task includes initiating the existing connection's sign-in.
-Explain that you are opening AdAnt authorization and will resume after it
-succeeds. Use the host's normal permission controls; the user completes browser
-sign-in and consent. Never ask for passwords, tokens, or provider API keys.
+Use the host's normal permission controls. Only announce sign-in when
+actually started. The user completes browser sign-in and consent.
+Never ask for passwords, tokens, or provider API keys.
 
 1. Retain the original product URL, requested scope/counts and completed work.
    Retain the durable `projectId`; for primitive research also retain
    `researchId`, `operationId` values, idempotency keys,
    and the exact arguments of submitted operations before starting recovery.
 2. Prefer an exposed host OAuth/reconnect control for the existing AdAnt server.
-   If it is unavailable, use the installed host CLI from the task's terminal:
-   - Codex desktop or CLI: check `command -v codex`; if the Codex CLI is installed, run `codex mcp login adant`.
-   - Claude Code: check `command -v claude`; run `claude mcp login plugin:adant:adant`
-     in a PTY, or use the packaged `adant-claude-setup` login helper.
+   - ChatGPT: use its own linking prompt. If tools or the prompt are missing,
+     open **Plugins → Installed → AdAnt** in this workspace if available,
+     or direct the user there to enable AdAnt and connect if prompted.
+     Never use Codex CLI login to authenticate ChatGPT. For an existing
+     custom MCP connection, use **Refresh** after linking. If the desktop
+     plugin is unavailable here and the workspace allows custom MCP servers,
+     offer **Plugins → + → Add custom MCP server**, URL
+     `https://api.adant.ai/mcp`, OAuth, then **Create as a plugin**. The user
+     reviews permissions and installs it. Do not duplicate an existing
+     connection or bypass workspace policy.
+   - In a coding agent without a reconnect control, use its own installed CLI.
+     - Codex desktop or CLI: check `command -v codex`. Only if the Codex CLI is installed, run `codex mcp login adant`.
+     - Claude Code: check `command -v claude`. Run `claude mcp login plugin:adant:adant`
+       in a PTY, or use the packaged `adant-claude-setup` login helper.
+
    These host login commands are allowed during preflight even though research
    itself uses only remote MCP tools. Do not install a CLI, create a duplicate
    MCP server, edit credential stores, or use local bootstrap to replace OAuth.
-3. Keep the login process/session alive while the user authorizes. Open or
+3. For a CLI login, keep the process alive while the user authorizes. Open or
    present its actual authorization URL; if an embedded browser cannot finish,
    use the same URL in a regular browser while the listener remains running.
    Wait in bounded intervals of at most 45 seconds and update the user at least
@@ -83,23 +99,18 @@ turns. If consent is declined, login times out/fails, or no permitted host login
 surface is available, stop with the concrete reason and retain resume details.
 Do not loop sign-in or change scopes to evade a permission/account denial.
 
-If login succeeded but tools remain absent after rediscovery, report
-**authorization succeeded; tool refresh is pending**, not another login failure.
-In Codex desktop, reconnect AdAnt in plugin settings when no reload control is
-exposed to the agent. Request a new task only when the host cannot refresh tools
-in place, and provide a resume prompt with the original request and retained
-IDs. Keep that message to these lines, with no team roster and no account of
-what you searched:
+If this host confirmed consent but the probe is still unavailable, say
+“AdAnt authorization finished, but I can't verify access in this chat.”
+In Codex desktop, reconnect AdAnt in plugin settings when no reload control
+is exposed. In ChatGPT, check this workspace's connection as above. If it
+cannot run the installed plugin, offer a Codex desktop task with the original
+request and retained IDs. For a possible prior submission, ask to recover
+the existing task with `adant_list_agent_tasks` before starting anything.
 
-> You're signed in. Open a new session to finish connecting, then send:
->
-> `<the original request>`
->
-> Nothing has run and no credits have been spent.
-
-Do not repeatedly ask for “continue,” reauthorize, or promise that another
-message will refresh the tool catalog. Resume only after the remote probe and
-required-tool checks pass.
+Never send the user through a new-chat loop. Suggest a fresh task at most
+once, after an actual installation or connection change that the host cannot
+refresh in place. Do not claim the account is connected until the probe
+succeeds or promise that no credits were spent on an earlier submission.
 
 ## Accurate failure reporting and recovery
 

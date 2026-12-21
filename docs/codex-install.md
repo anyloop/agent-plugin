@@ -15,10 +15,28 @@
    authorization prompt.
 4. Start a new task so the installed skills and MCP tools are discovered.
 
-If AdAnt was installed or updated in the current task, start a new task first.
-If its tools are still unavailable there, open it under **Installed** or
-**Personal**, complete any connection prompt, then start another new task. Do
-not install Codex CLI only to reconnect the desktop plugin.
+Ask “@AdAnt check my credit balance”. A returned balance, even zero,
+confirms access. If no balance appears, check **Plugins → Installed → AdAnt**
+in the current workspace. Enable it and complete any connection prompt there.
+
+## Connect in ChatGPT
+
+ChatGPT may need its own connection even if Codex already works. Use the
+sign-in prompt in ChatGPT, then retry the balance check there. If your GitHub
+marketplace plugin is unavailable in this workspace, you can still use Codex
+desktop. If your workspace allows custom MCP servers, ChatGPT can also
+[connect to the AdAnt server directly](https://developers.openai.com/plugins/deploy/connect-chatgpt).
+
+1. Check for an existing AdAnt connection first. For a custom MCP connection,
+   select **Refresh** after sign-in to load the full tool list.
+2. If there is no AdAnt connection, choose **Plugins → + → Add custom MCP server**.
+   Name it AdAnt, use `https://api.adant.ai/mcp` and choose OAuth.
+3. Review the permissions, select **Create as a plugin**, and install it.
+   Select it with `@` in a new chat and check the balance. Direct connections
+   use the remote tools without the marketplace's packaged skills.
+
+If a previous request might have started, ask AdAnt to list existing tasks
+before retrying it. Never paste an access token into a chat.
 
 ## Codex CLI
 
@@ -48,7 +66,7 @@ codex mcp get adant
 ```
 
 Start a new Codex task after installation so the AdAnt skills and tools are
-discovered. Then ask Codex to create an image or short-form ad with AdAnt.
+discovered. Ask Codex to check your AdAnt credit balance.
 
 ## Update
 
